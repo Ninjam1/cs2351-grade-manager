@@ -20,7 +20,8 @@ show_menu() {
     echo "1) Add student"
     echo "2) List students"
     echo "3) Show averages"
-    echo "4) Quit"
+    echo "4) Rank by average"
+    echo "5) Quit"
 }
 
 add_student() {
@@ -78,24 +79,40 @@ show_averages() {
         sum = 0
         for (i = 2; i <= NF; i++) sum += $i
         avg = sum / (NF - 1)
-        printf "%-20s %6.1f  %s\n", $1, avg, letter(avg / max * 100)
+        pct = avg / max * 100
+        printf "%-20s %6.1f %6.1f%%  %s\n", $1, avg, pct, letter(pct)
         total += avg; n++
     }
     END {
-        class = total / n
-        printf "%-20s %6.1f  %s\n", "Class average", class, letter(class / max * 100)
+        pct = total / n / max * 100
+        printf "%-20s %6.1f %6.1f%%  %s\n", "Class average", total / n, pct, letter(pct)
     }' "$DATA"
+}
+
+rank_students() {
+    if [ ! -s "$DATA" ]; then
+        echo "No students yet."
+        return
+    fi
+    # name,average on each line, then sort numerically on field 2, highest first
+    awk -F, '
+    {
+        sum = 0
+        for (i = 2; i <= NF; i++) sum += $i
+        printf "%s,%.1f\n", $1, sum / (NF - 1)
+    }' "$DATA" | sort -t, -k2 -nr | awk -F, '{ printf "%d. %-17s %6.1f\n", NR, $1, $2 }'
 }
 
 init_file
 while true; do
     show_menu
-    read -r -p "Choose 1-4: " choice
+    read -r -p "Choose 1-5: " choice
     case "$choice" in
         1) add_student ;;
         2) list_students ;;
         3) show_averages ;;
-        4) echo "Bye."; break ;;
-        *) echo "Please choose 1, 2, 3 or 4." ;;
+        4) rank_students ;;
+        5) echo "Bye."; break ;;
+        *) echo "Please choose 1, 2, 3, 4 or 5." ;;
     esac
 done
