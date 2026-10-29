@@ -2,6 +2,7 @@
 # Grade Manager - keeps a class's scores in grades.csv (name,score1,score2,...)
 
 DATA="grades.csv"
+MAX_SCORE=10    # every score is out of this many points
 
 init_file() {
     if [ ! -f "$DATA" ]; then
@@ -64,15 +65,26 @@ show_averages() {
         echo "No students yet."
         return
     fi
-    awk -F, '
+    awk -F, -v max="$MAX_SCORE" '
+    # syllabus cutoffs: A 90%, B 80%, C 70%, D 60%
+    function letter(pct) {
+        if (pct >= 90) return "A"
+        else if (pct >= 80) return "B"
+        else if (pct >= 70) return "C"
+        else if (pct >= 60) return "D"
+        else return "F"
+    }
     {
         sum = 0
         for (i = 2; i <= NF; i++) sum += $i
         avg = sum / (NF - 1)
-        printf "%-20s %6.1f\n", $1, avg
+        printf "%-20s %6.1f  %s\n", $1, avg, letter(avg / max * 100)
         total += avg; n++
     }
-    END { printf "%-20s %6.1f\n", "Class average", total / n }' "$DATA"
+    END {
+        class = total / n
+        printf "%-20s %6.1f  %s\n", "Class average", class, letter(class / max * 100)
+    }' "$DATA"
 }
 
 init_file
