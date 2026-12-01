@@ -27,7 +27,7 @@ check "5 rank puts the best first"     '5\n8\n'                       " 1. Marcu
 check "6 search by part of a name"     '3\nchen\n8\n'                 "Marcus Chen" "$D"
 check "7 search with no match"         '3\nzzz\n8\n'                  "No student matching 'zzz'." "$D"
 check "8 bad input: letter as score"   '1\nTom Hart\n9 x 10\n8\n'     "'x' is not a number. Student not added." "$D"
-check "9 bad input: score over max"    '1\nTom Hart\n9 11\n8\n'       "'11' is more than the maximum of 10." "$D"
+check "9 bad input: score over max"    '1\nTom Hart\n9 11\n8\n'       "'11' is over the maximum of 10. Not added." "$D"
 check "10 bad input: duplicate name"   '1\njordan lee\n8\n'           "jordan lee is already in the file." "$D"
 check "11 bad input: empty name"       '1\n\n8\n'                     "Name cannot be empty." "$D"
 check "12 bad input: comma in name"    '1\nLee, Jordan\n8\n'          "cannot contain a comma" "$D"

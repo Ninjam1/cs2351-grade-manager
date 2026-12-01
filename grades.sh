@@ -173,7 +173,7 @@ add_student() {
         fi
         # awk does the decimal comparison, since bash only compares whole numbers
         if awk -v s="$s" -v m="$MAX_SCORE" 'BEGIN { exit !(s > m) }'; then
-            echo "'$s' is more than the maximum of $MAX_SCORE. Student not added."
+            echo "'$s' is over the maximum of $MAX_SCORE. Not added."
             return
         fi
     done
@@ -274,6 +274,6 @@ while true; do
         6) remove_student ;;
         7) save_report ;;
         8|q|Q) echo "Bye."; break ;;
-        *) echo "'$choice' is not an option. Please choose a number from 1 to 8." ;;
+        *) echo "'$choice' is not an option." ;;
     esac
 done
