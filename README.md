@@ -10,7 +10,7 @@ cd grade-manager
 chmod 700 grades.sh tests.sh
 ./grades.sh                # uses grades.csv in this folder
 ./grades.sh other.csv      # or any existing CSV file
-./tests.sh                 # runs the 19 automatic tests
+./tests.sh                 # runs the 23 automatic tests
 ```
 
 ## Data format
@@ -19,7 +19,7 @@ One student per line: `name,score1,score2,...`. Scores are out of 10 (`MAX_SCORE
 
 ## Menu
 
-1. Add student: rejects empty names, commas, duplicates, non-numbers and scores over the maximum
+1. Add student: scores can be separated by spaces or commas; rejects empty names, commas, duplicates, non-numbers and scores over the maximum
 2. List students: alphabetical, with a count
 3. Search for a student: any part of the name, any capitalization
 4. Show averages: each student's average, percent and letter grade, plus the class average

@@ -41,6 +41,11 @@ check "18 save report file"            '7\n8\n'                       "Saved $wo
 printf 'Liam,9,10\nBroken Line\nBad Score,9,abc\n\n' > "$work/bad.csv"
 check "19 bad lines in the file are skipped" '4\n8\n'                 "line 2 has no scores, skipped" "$work/bad.csv"
 
+check "20 scores typed with commas"     '1\nZed Park\n9,9.5, 10\n8\n' "Added Zed Park with 3 score(s)." "$D"
+check "21 extra spaces are tidied"     '1\n  Ava   Smith \n8\n'      "Ava Smith is already in the file." "$D"
+check "22 spaces around a menu choice" ' 2 \n8\n'                    "student(s):" "$D"
+check "23 remove accepts Yes and spaces" '6\n zed park \nYes\n8\n'  "Removed zed park." "$D"
+
 echo "Passed $pass, failed $fail."
 rm -rf "$work"
 [ "$fail" -eq 0 ]

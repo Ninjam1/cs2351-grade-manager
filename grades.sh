@@ -145,10 +145,15 @@ name_exists() {
     cut -d, -f1 "$DATA" | grep -qixF -- "$1"
 }
 
+# Tidy typed text: tabs become spaces, runs of spaces become one,
+# and spaces at both ends are removed ("  Nina   Ross " -> "Nina Ross").
+clean() {
+    echo "$1" | tr '\t' ' ' | tr -s ' ' | sed 's/^ //; s/ $//'
+}
+
 add_student() {
     read -r -p "Student name: " name || return
-    # trim spaces at both ends
-    name=$(echo "$name" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    name=$(clean "$name")
     if [ -z "$name" ]; then
         echo "Name cannot be empty. Student not added."
         return
@@ -161,7 +166,11 @@ add_student() {
         echo "$name is already in the file. Student not added."
         return
     fi
-    read -r -p "Scores out of $MAX_SCORE (separated by spaces): " -a scores || return
+    read -r -p "Scores out of $MAX_SCORE (spaces or commas between them): " score_line || return
+    # accept "9 9 10", "9,9,10", "9, 9, 10" or "9;9;10": turn commas and
+    # semicolons into spaces, then split the line into an array
+    score_line=$(echo "$score_line" | tr ',;\t' '   ')
+    read -r -a scores <<< "$score_line"
     if [ ${#scores[@]} -eq 0 ]; then
         echo "Enter at least one score. Student not added."
         return
@@ -195,6 +204,7 @@ list_students() {
 search_student() {
     has_students || return
     read -r -p "Name (or part of a name) to search for: " term || return
+    term=$(clean "$term")
     if [ -z "$term" ]; then
         echo "Search text cannot be empty."
         return
@@ -221,14 +231,17 @@ rank_students() {
 
 remove_student() {
     has_students || return
-    read -r -p "Exact name of the student to remove: " name || return
+    read -r -p "Name of the student to remove: " name || return
+    name=$(clean "$name")
     if [ -z "$name" ] || ! name_exists "$name"; then
         echo "No student named '$name'. Nothing removed."
+        echo "Tip: choose 2 to see the exact names."
         return
     fi
     read -r -p "Remove $name? (y/n): " answer || return
+    answer=$(clean "$answer" | tr '[:upper:]' '[:lower:]')
     case "$answer" in
-        y|Y|yes|YES)
+        y|yes)
             tmp=$(mktemp) || return
             # keep every line whose name is not this one (case-insensitive)
             awk -F, -v n="$name" 'tolower($1) != tolower(n)' "$DATA" > "$tmp" && mv "$tmp" "$DATA"
@@ -265,6 +278,7 @@ while true; do
         echo "Bye."
         break
     fi
+    choice=$(clean "$choice")    # " 4 " works the same as "4"
     case "$choice" in
         1) add_student ;;
         2) list_students ;;
