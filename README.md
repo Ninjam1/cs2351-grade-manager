@@ -10,12 +10,12 @@ cd grade-manager
 chmod 700 grades.sh tests.sh
 ./grades.sh                # uses grades.csv in this folder
 ./grades.sh other.csv      # or any existing CSV file
-./tests.sh                 # runs the 23 automatic tests
+./tests.sh                 # runs the 24 automatic tests
 ```
 
 ## Data format
 
-One student per line: `name,score1,score2,...`. Scores are out of 10 (`MAX_SCORE` at the top of `grades.sh`). Letter grades use the syllabus cutoffs: A 90%, B 80%, C 70%, D 60%.
+One student per line: `name,score1,score2,...`. Scores are out of 100, and decimals like 87.5 are allowed (`MAX_SCORE` at the top of `grades.sh`). Letter grades use the syllabus cutoffs: A 90%, B 80%, C 70%, D 60%.
 
 ## Menu
 

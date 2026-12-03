@@ -10,7 +10,7 @@
 # Usage:  ./grades.sh            uses grades.csv next to this script (created if missing)
 #         ./grades.sh FILE.csv   uses FILE.csv, which must already exist
 
-MAX_SCORE=10    # every score is out of this many points
+MAX_SCORE=100   # every score is out of this many points (decimals allowed)
 
 usage() {
     echo "Usage: $0 [grades-file.csv]" >&2
@@ -112,16 +112,16 @@ print_table() {
         else if (pct >= 60) return "D"
         else return "F"
     }
-    BEGIN { printf "%-20s %7s %8s  %s\n", "Name", "Average", "Percent", "Grade" }
+    BEGIN { printf "%-20s %7s  %s\n", "Name", "Average", "Grade" }
     {
-        printf "%-20s %7.2f %7.1f%%  %s\n", $1, $2, $3, $4
+        printf "%-20s %7.2f  %s\n", $1, $2, $4
         total += $2; n++
     }
     END {
         if (n == 0) { print "(no valid students)"; exit }
         avg = total / n
         pct = avg / max * 100
-        printf "%-20s %7.2f %7.1f%%  %s\n", "Class average", avg, pct, letter(pct)
+        printf "%-20s %7.2f  %s\n", "Class average", avg, letter(pct)
     }'
 }
 
@@ -167,7 +167,7 @@ add_student() {
         return
     fi
     read -r -p "Scores out of $MAX_SCORE (spaces or commas between them): " score_line || return
-    # accept "9 9 10", "9,9,10", "9, 9, 10" or "9;9;10": turn commas and
+    # accept "90 95.5 100", "90,95.5,100", "90, 95.5, 100" or "90;95.5;100": turn commas and
     # semicolons into spaces, then split the line into an array
     score_line=$(echo "$score_line" | tr ',;\t' '   ')
     read -r -a scores <<< "$score_line"
